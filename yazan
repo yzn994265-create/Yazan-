@@ -1,0 +1,195 @@
+-- YazanHub v6.1 (Compact, All Features Kept)
+local Players, RunService, Workspace = game:GetService("Players"), game:GetService("RunService"), game:GetService("Workspace")
+local LP = Players.LocalPlayer
+if LP.PlayerGui:FindFirstChild("BrookhavenCustomHub") then LP.PlayerGui.BrookhavenCustomHub:Destroy() end
+
+local Gui = Instance.new("ScreenGui", LP:WaitForChild("PlayerGui"))
+Gui.Name, Gui.ResetOnSpawn = "BrookhavenCustomHub", false
+
+local function corner(o, r) Instance.new("UICorner", o).CornerRadius = UDim.new(0, r) end
+local function setDrg(o, v) o.Active, o.Draggable = v, v end
+
+local Toggle = Instance.new("TextButton", Gui)
+Toggle.Size, Toggle.Position, Toggle.Text = UDim2.new(0, 76, 0, 34), UDim2.new(0, 14, 0.5, -17), "YazanHub"
+Toggle.BackgroundColor3, Toggle.TextColor3, Toggle.Font, Toggle.TextSize = Color3.fromRGB(32,38,54), Color3.new(1,1,1), Enum.Font.GothamBold, 12
+corner(Toggle, 10); setDrg(Toggle, true)
+
+local Main = Instance.new("Frame", Gui)
+Main.Size, Main.Position = UDim2.new(0, 368, 0, 530), UDim2.new(0.5, -184, 0.5, -265)
+Main.BackgroundColor3, Main.BorderSizePixel = Color3.fromRGB(20,22,28), 0
+corner(Main, 12); setDrg(Main, true)
+
+local Title = Instance.new("TextLabel", Main)
+Title.Size, Title.Position, Title.Text = UDim2.new(1,-112,0,40), UDim2.new(0,12,0,0), "YazanHub v6.1"
+Title.BackgroundTransparency, Title.TextColor3, Title.Font, Title.TextSize, Title.TextXAlignment = 1, Color3.new(1,1,1), Enum.Font.GothamBold, 15, Enum.TextXAlignment.Left
+
+local locked = false
+local Overlay = Instance.new("TextButton", Main)
+Overlay.Size, Overlay.Position, Overlay.Visible, Overlay.ZIndex = UDim2.new(1,0,1,-40), UDim2.new(0,0,0,40), false, 10
+Overlay.BackgroundColor3, Overlay.BackgroundTransparency, Overlay.Text, Overlay.TextColor3 = Color3.fromRGB(10,12,16), 0.55, "مقفل", Color3.fromRGB(255,210,120)
+
+local Lock = Instance.new("TextButton", Main)
+Lock.Size, Lock.Position, Lock.Text = UDim2.new(0,58,0,30), UDim2.new(1,-100,0,5), "قفل"
+Lock.BackgroundColor3, Lock.TextColor3, Lock.Font, Lock.TextSize = Color3.fromRGB(68,76,98), Color3.new(1,1,1), Enum.Font.GothamBold, 12
+corner(Lock, 8)
+Lock.MouseButton1Click:Connect(function()
+	locked = not locked; setDrg(Main, not locked); Overlay.Visible = locked
+	Lock.Text = locked and "فتح" or "قفل"
+	Lock.BackgroundColor3 = locked and Color3.fromRGB(190,130,35) or Color3.fromRGB(68,76,98)
+end)
+
+local Close = Instance.new("TextButton", Main)
+Close.Size, Close.Position, Close.Text = UDim2.new(0,30,0,30), UDim2.new(1,-36,0,5), "X"
+Close.BackgroundColor3, Close.TextColor3, Close.Font, Close.TextSize = Color3.fromRGB(180,50,65), Color3.new(1,1,1), Enum.Font.GothamBold, 13
+corner(Close, 8)
+Close.MouseButton1Click:Connect(function() Main.Visible = false end)
+Toggle.MouseButton1Click:Connect(function() Main.Visible = not Main.Visible end)
+
+local Info = Instance.new("TextLabel", Main)
+Info.Size, Info.Position, Info.TextWrapped = UDim2.new(1,-24,0,56), UDim2.new(0,12,0,44), true
+Info.BackgroundColor3, Info.TextColor3, Info.Font, Info.TextSize = Color3.fromRGB(28,33,44), Color3.fromRGB(220,228,245), Enum.Font.Gotham, 11
+Info.TextXAlignment, Info.TextYAlignment = Enum.TextXAlignment.Left, Enum.TextYAlignment.Top
+Info.Text = ("المطور: يزن (YazanHub)\nالحسابات: yazn8982 | xort898 | %s (%d)"):format(LP.Name, LP.UserId)
+corner(Info, 9)
+
+local Target = Instance.new("TextBox", Main)
+Target.Size, Target.Position, Target.PlaceholderText, Target.Text = UDim2.new(1,-24,0,32), UDim2.new(0,12,0,106), "اسم الهدف...", ""
+Target.BackgroundColor3, Target.TextColor3, Target.Font, Target.TextSize, Target.ClearTextOnFocus = Color3.fromRGB(32,36,46), Color3.new(1,1,1), Enum.Font.Gotham, 12, false
+corner(Target, 8)
+
+local spd, nSpd = 16, 1.0
+local function bar(y, lblText, color)
+	local f = Instance.new("Frame", Main)
+	f.Size, f.Position, f.BackgroundColor3 = UDim2.new(1,-24,0,32), UDim2.new(0,12,0,y), Color3.fromRGB(30,34,44)
+	corner(f, 8)
+	local l = Instance.new("TextLabel", f)
+	l.Size, l.Position, l.BackgroundTransparency, l.Text = UDim2.new(0.48,0,1,0), UDim2.new(0,8,0,0), 1, lblText
+	l.TextColor3, l.Font, l.TextSize, l.TextXAlignment = color, Enum.Font.GothamBold, 11, Enum.TextXAlignment.Left
+	local function sb(t, x, bg)
+		local b = Instance.new("TextButton", f)
+		b.Size, b.Position, b.Text, b.BackgroundColor3 = UDim2.new(0,48,0,22), UDim2.new(x,0,0.5,-11), t, bg
+		b.TextColor3, b.Font, b.TextSize = Color3.new(1,1,1), Enum.Font.GothamBold, 11
+		corner(b, 6); return b
+	end
+	return l, sb
+end
+
+local spdLbl, sb1 = bar(144, "سرعة الحركة: 16", Color3.fromRGB(235,240,255))
+local function setSpd(v)
+	spd = math.clamp(v, 16, 150)
+	spdLbl.Text = "سرعة الحركة: " .. spd
+	local h = LP.Character and LP.Character:FindFirstChildOfClass("Humanoid")
+	if h then h.WalkSpeed = spd end
+end
+sb1("-15", 0.50, Color3.fromRGB(52,58,76)).MouseButton1Click:Connect(function() setSpd(spd-15) end)
+sb1("+15", 0.66, Color3.fromRGB(55,110,80)).MouseButton1Click:Connect(function() setSpd(spd+15) end)
+sb1("16", 0.82, Color3.fromRGB(140,65,65)).MouseButton1Click:Connect(function() setSpd(16) end)
+
+local nLbl, sb2 = bar(182, "سرعة الأسماء: 1.0x", Color3.fromRGB(255,225,150))
+local function setNSpd(v)
+	nSpd = math.clamp(math.floor(v*10+0.5)/10, 0.2, 5.0)
+	nLbl.Text = ("سرعة الأسماء: %.1fx"):format(nSpd)
+end
+sb2("-0.5", 0.52, Color3.fromRGB(52,58,76)).MouseButton1Click:Connect(function() setNSpd(nSpd-0.5) end)
+sb2("+0.5", 0.67, Color3.fromRGB(70,95,145)).MouseButton1Click:Connect(function() setNSpd(nSpd+0.5) end)
+sb2("1.0", 0.82, Color3.fromRGB(115,75,135)).MouseButton1Click:Connect(function() setNSpd(1.0) end)
+
+local pal = Instance.new("Frame", Main)
+pal.Size, pal.Position, pal.BackgroundColor3 = UDim2.new(1,-24,0,30), UDim2.new(0,12,0,220), Color3.fromRGB(26,30,39)
+corner(pal, 8)
+local pl = Instance.new("UIListLayout", pal)
+pl.FillDirection, pl.HorizontalAlignment, pl.VerticalAlignment, pl.Padding = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center, UDim.new(0,6)
+
+local nameConn
+local function setNameCol(c)
+	local ch = LP.Character; if not ch then return end
+	for _, o in ipairs(ch:GetDescendants()) do if o:IsA("TextLabel") or o:IsA("TextButton") then o.TextColor3 = c end end
+end
+for _, c in ipairs({Color3.fromRGB(255,65,65),Color3.fromRGB(65,155,255),Color3.fromRGB(70,225,125),Color3.fromRGB(255,205,55),Color3.fromRGB(185,95,255),Color3.fromRGB(255,105,185),Color3.new(1,1,1)}) do
+	local sw = Instance.new("TextButton", pal)
+	sw.Size, sw.BackgroundColor3, sw.Text = UDim2.new(0,38,0,20), c, ""
+	corner(sw, 6)
+	sw.MouseButton1Click:Connect(function() if nameConn then nameConn:Disconnect() nameConn = nil end; setNameCol(c) end)
+end
+
+local Scroll = Instance.new("ScrollingFrame", Main)
+Scroll.Size, Scroll.Position, Scroll.CanvasSize = UDim2.new(1,-24,1,-262), UDim2.new(0,12,0,256), UDim2.new(0,0,0,1450)
+Scroll.BackgroundTransparency, Scroll.ScrollBarThickness = 1, 4
+local Lay = Instance.new("UIListLayout", Scroll); Lay.Padding = UDim.new(0,7)
+
+local function btn(t, cb, bg)
+	local b = Instance.new("TextButton", Scroll)
+	b.Size, b.Text, b.BackgroundColor3 = UDim2.new(1,0,0,36), t, bg or Color3.fromRGB(40,46,62)
+	b.TextColor3, b.Font, b.TextSize = Color3.fromRGB(235,240,255), Enum.Font.GothamMedium, 13
+	corner(b, 8)
+	b.MouseButton1Click:Connect(function() pcall(cb) end)
+end
+
+local function hrp(p) local c = p and p.Character; return c and c:FindFirstChild("HumanoidRootPart") end
+local function target()
+	local q = Target.Text:lower(); if q == "" then return nil end
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p ~= LP and (p.Name:lower():find(q,1,true) or p.DisplayName:lower():find(q,1,true)) then return p end
+	end
+end
+
+local conns, bav, safe, pIdx, bHue = {}, nil, nil, 0, 0
+local names = {"يزن | YazanHub","ملك بروكهافن","Shadow X","IRAQ VIP","Ghost Mode"}
+local function disc(k) if conns[k] then conns[k]:Disconnect() conns[k] = nil; return true end end
+local function toggleLoop(k, fn) if disc(k) then return end; conns[k] = RunService.Heartbeat:Connect(fn) end
+
+local function cancelAll()
+	for k, c in pairs(conns) do c:Disconnect(); conns[k] = nil end
+	if bav then bav:Destroy(); bav = nil end
+	setSpd(16); setNSpd(1.0)
+end
+
+btn("إلغاء الكل", cancelAll, Color3.fromRGB(145,45,55))
+btn("نسخ yazn8982", function() if setclipboard then setclipboard("yazn8982") end end, Color3.fromRGB(48,68,96))
+
+local function tFling() toggleLoop("af", function() local h = hrp(LP); if h then h.AssemblyAngularVelocity = Vector3.zero; if h.AssemblyLinearVelocity.Magnitude > 140 then h.AssemblyLinearVelocity = Vector3.zero end end end) end
+local function tBangA() toggleLoop("ab", function() local h = hrp(LP); if not h then return end; for _, p in ipairs(Players:GetPlayers()) do if p ~= LP then local t = hrp(p); if t and (t.Position-h.Position).Magnitude < 4.2 then t.AssemblyLinearVelocity = (t.Position-h.Position).Unit*95 end end end end) end
+local function tVoid() toggleLoop("av", function() local h = hrp(LP); if not h then return end; if h.Position.Y > -60 then safe = h.CFrame elseif safe then h.AssemblyLinearVelocity = Vector3.zero; h.CFrame = safe + Vector3.new(0,4,0) end end) end
+local function tSit() toggleLoop("as", function() local h = LP.Character and LP.Character:FindFirstChildOfClass("Humanoid"); if h and h.Sit then h.Sit = false; h:ChangeState(Enum.HumanoidStateType.Jumping) end end) end
+local function tFrz() toggleLoop("afr", function() local h = LP.Character and LP.Character:FindFirstChildOfClass("Humanoid"); if h then h.PlatformStand = false; if h.WalkSpeed == 0 then h.WalkSpeed = spd end end end) end
+
+btn("Anti-All", function() for _, f in ipairs({tFling,tBangA,tVoid,tSit,tFrz}) do f() end end, Color3.fromRGB(45,118,92))
+btn("Anti-Fling", tFling); btn("Anti-Bang", tBangA); btn("Anti-Void", tVoid); btn("Anti-Sit", tSit); btn("Anti-Freeze", tFrz)
+
+local function setNames(txt) local c = LP.Character; if c then for _, o in ipairs(c:GetDescendants()) do if o:IsA("TextLabel") then o.Text = txt end end end end
+btn("اسم جاهز", function() pIdx = (pIdx % #names)+1; setNames(names[pIdx]) end, Color3.fromRGB(58,76,118))
+btn("تدوير الأسماء", function() local acc = 0; toggleLoop("nc", function(dt) acc += dt*nSpd; if acc >= 1.2 then acc = 0; pIdx = (pIdx % #names)+1; setNames(names[pIdx]) end end) end)
+btn("RGB الاسم", function() if nameConn then nameConn:Disconnect() nameConn = nil return end; local hue = 0; nameConn = RunService.RenderStepped:Connect(function(dt) hue = (hue+dt*0.35*nSpd)%1; setNameCol(Color3.fromHSV(hue,1,1)) end) end)
+
+btn("تحكم اللوحات", function()
+	bHue = (bHue+0.25)%1; local col = Color3.fromHSV(bHue,0.9,1)
+	for _, o in ipairs(Workspace:GetDescendants()) do
+		local n = o.Name:lower()
+		if n:find("board") or n:find("sign") or n:find("billboard") then
+			if o:IsA("BasePart") then o.Material, o.Color = Enum.Material.Neon, col
+			elseif o:IsA("TextLabel") or o:IsA("TextButton") then o.TextColor3 = col end
+		end
+	end
+end)
+btn("Equip All Tools", function() local bp, h = LP:FindFirstChildOfClass("Backpack"), LP.Character and LP.Character:FindFirstChildOfClass("Humanoid"); if bp and h then for _, t in ipairs(bp:GetChildren()) do if t:IsA("Tool") then h:EquipTool(t) end end end end)
+btn("Void", function() local h = hrp(LP); if h then h.CFrame = CFrame.new(h.Position.X,-500,h.Position.Z) end end)
+btn("Flash Step", function() local t, h = hrp(target()), hrp(LP); if t and h then h.CFrame = t.CFrame*CFrame.new(0,0,3.2) end end)
+
+local function bang(mode)
+	local ph = 0
+	toggleLoop("bg", function(dt)
+		local t, h = hrp(target()), hrp(LP); if not (t and h) then return end
+		ph += dt*15; local w = math.sin(ph)*1.3
+		h.CFrame = mode == "back" and t.CFrame*CFrame.new(0,0,1.8+w) or CFrame.new(t.Position+t.CFrame.LookVector*(1.8+w), t.Position)
+	end)
+end
+btn("Bang خلفي", function() bang("back") end); btn("Bang أمامي", function() bang("front") end)
+btn("مص", function() toggleLoop("pl", function() local t, h = hrp(target()), hrp(LP); if t and h then t.CFrame = h.CFrame*CFrame.new(0,0,-3.5) end end) end)
+btn("فلق", function()
+	if disc("fl") then if bav then bav:Destroy() bav = nil end return end
+	local t, h = hrp(target()), hrp(LP); if not (t and h) then return end
+	bav = Instance.new("BodyAngularVelocity", h); bav.AngularVelocity, bav.MaxTorque, bav.P = Vector3.new(0,99999,0), Vector3.new(math.huge,math.huge,math.huge), math.huge
+	local s = tick()
+	toggleLoop("fl", function() if tick()-s > 1.5 or not t.Parent then disc("fl"); if bav then bav:Destroy() bav = nil end return end; h.CFrame = t.CFrame; h.AssemblyLinearVelocity = Vector3.new(900,900,900) end)
+end)
+btn("جلغ", function() toggleLoop("sl", function() local t, h = hrp(target()), hrp(LP); if not (t and h) then return end; h.CFrame = t.CFrame*CFrame.new(math.sin(tick()*35)*2.2,0.5,1.5); h.AssemblyLinearVelocity = (t.Position-h.Position).Unit*120 end) end)
